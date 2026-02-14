@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForusBot — Prenotazione</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface-hover: #222633;
+    --border: #2a2e3a;
+    --accent: #4f8cff;
+    --accent-glow: rgba(79, 140, 255, 0.15);
+    --accent-hover: #6ba0ff;
+    --success: #34d399;
+    --success-bg: rgba(52, 211, 153, 0.1);
+    --warn: #fbbf24;
+    --text: #e8eaf0;
+    --text-dim: #8b8fa3;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ---- HEADER ---- */
+  .header {
+    background: linear-gradient(135deg, #1a1d27 0%, #1e2235 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 24px 24px;
+    text-align: center;
+  }
+  .header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .header h1 span { color: var(--accent); }
+  .header p {
+    color: var(--text-dim);
+    font-size: 0.88rem;
+  }
+
+  /* ---- CONTAINER ---- */
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+  }
+
+  /* ---- SEZIONE ---- */
+  .section {
+    margin-bottom: 28px;
+  }
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  /* ---- GRIGLIA CORSI ---- */
+  .corso-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .corso-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+  }
+  .corso-btn:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+  }
+  .corso-btn.active {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .corso-btn .icon {
+    display: block;
+    font-size: 1.5rem;
+    margin-bottom: 6px;
+  }
+
+  /* ---- SELECT / INPUT ---- */
+  .field-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .field {
+    flex: 1;
+  }
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .field select,
+  .field input {
+    width: 100%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .field select { cursor: pointer; padding-right: 36px; }
+  .field select:focus,
+  .field input:focus {
+    border-color: var(--accent);
+  }
+
+  /* custom arrow for select */
+  .select-wrap {
+    position: relative;
+  }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-dim);
+    pointer-events: none;
+    font-size: 0.85rem;
+  }
+
+  /* ---- TOGGLE ---- */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .toggle-row .toggle-text {
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .toggle-row .toggle-sub {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+  .switch {
+    position: relative;
+    width: 52px;
+    height: 28px;
+    flex-shrink: 0;
+    margin-left: 16px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: var(--border);
+    border-radius: 28px;
+    cursor: pointer;
+    transition: background 0.25s;
+  }
+  .slider::before {
+    content: '';
+    position: absolute;
+    width: 22px; height: 22px;
+    left: 3px; top: 3px;
+    background: var(--text);
+    border-radius: 50%;
+    transition: transform 0.25s;
+  }
+  .switch input:checked + .slider {
+    background: var(--accent);
+  }
+  .switch input:checked + .slider::before {
+    transform: translateX(24px);
+  }
+
+  /* ---- BOTTONE SALVA ---- */
+  .save-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .save-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .save-btn:active { transform: translateY(0); }
+  .save-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ---- FEEDBACK ---- */
+  .feedback {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 0.88rem;
+    min-height: 24px;
+    transition: opacity 0.3s;
+  }
+  .feedback.ok { color: var(--success); }
+  .feedback.err { color: #f87171; }
+
+  /* ---- RIEPILOGO ---- */
+  .riepilogo {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-top: 8px;
+  }
+  .riepilogo .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 0.88rem;
+  }
+  .riepilogo .row .label { color: var(--text-dim); }
+  .riepilogo .row .value { font-weight: 600; }
+  .riepilogo .row .value.active { color: var(--success); }
+  .riepilogo .row .value.inactive { color: var(--warn); }
+  .riepilogo .aggiornamento {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-align: center;
+  }
+
+  /* ---- FOOTER ---- */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    opacity: 0.6;
+  }
+
+  /* ---- LOADING ---- */
+  .loading {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+  }
+  .loading .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Forus<span>Bot</span></h1>
+  <p>Scegli cosa prenotare</p>
+</div>
+
+<div class="container" id="app">
+  <div class="loading" id="loader">
+    <div class="spinner"></div>
+    <p>Caricamento...</p>
+  </div>
+</div>
+
+<div class="footer">ForusBot • I tuoi dati restano privati</div>
+
+<script>
+// ============================================================
+// CORSI DISPONIBILI — modifica qui se cambiano
+// ============================================================
+const CORSI = [
+  { id: 'PILATES',          nome: 'Pilates',          icon: '🧘' },
+  { id: 'POSTURAL',         nome: 'Postural',         icon: '🧍' },
+  { id: 'GAG',              nome: 'GAG',              icon: '💪' },
+  { id: 'TOTAL BODY',       nome: 'Total Body',       icon: '🔥' },
+  { id: 'YOGA',             nome: 'Yoga',             icon: '🕉️' },
+  { id: 'CORE',             nome: 'Core',             icon: '🎯' },
+  { id: 'FUNCTIONAL',       nome: 'Functional',       icon: '⚡' },
+  { id: 'CIRCUIT TRAINING', nome: 'Circuit Training', icon: '🔄' },
+  { id: 'STEP',             nome: 'Step',             icon: '👟' },
+  { id: 'IN FORMA',         nome: 'In Forma',         icon: '✨' },
+];
+
+const GIORNI = [
+  { value: 0, label: 'Oggi' },
+  { value: 1, label: 'Domani' },
+  { value: 2, label: 'Dopodomani' },
+  { value: 3, label: 'Tra 3 giorni' },
+  { value: 4, label: 'Tra 4 giorni' },
+  { value: 5, label: 'Tra 5 giorni' },
+];
+
+// ============================================================
+// CONFIGURAZIONE APPS SCRIPT
+// Sostituisci con il TUO URL di Google Apps Script (vedi ISTRUZIONI.md)
+// ============================================================
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxOugq9b9Yc_A1wYXYWxKqG_QKDaVKsea9MfY3kkcJ8_2R-6Na_GlpasVavxMRiQUnR/exec';
+
+// ============================================================
+// STATO
+// ============================================================
+let config = {
+  attivita: 'PILATES',
+  orario: '',
+  giorni_avanti: 1,
+  attivo: true,
+  ultimo_aggiornamento: '',
+};
+
+// ============================================================
+// CARICAMENTO INIZIALE — legge dal Google Sheet
+// ============================================================
+async function init() {
+  if (APPS_SCRIPT_URL.includes('INCOLLA_QUI')) {
+    render();
+    return;
+  }
+  try {
+    const res = await fetch(APPS_SCRIPT_URL);
+    if (res.ok) {
+      const data = await res.json();
+      config = { ...config, ...data };
+    }
+  } catch (e) {
+    console.log('Nessuna configurazione salvata, uso default');
+  }
+  render();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <!-- CORSO -->
+    <div class="section">
+      <div class="section-label">Scegli il corso</div>
+      <div class="corso-grid">
+        ${CORSI.map(c => `
+          <button class="corso-btn ${config.attivita === c.id ? 'active' : ''}"
+                  onclick="selezionaCorso('${c.id}')">
+            <span class="icon">${c.icon}</span>
+            ${c.nome}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- ORARIO + GIORNO -->
+    <div class="section">
+      <div class="section-label">Quando</div>
+      <div class="field-row">
+        <div class="field">
+          <label>Orario</label>
+          <input type="time" id="orario" value="${config.orario || ''}" 
+                 step="900" placeholder="es. 13:00"
+                 onchange="config.orario = this.value"
+                 style="cursor: text;">
+          <div style="font-size: 0.72rem; color: var(--text-dim); margin-top: 4px;">
+            Lascia vuoto = primo disponibile
+          </div>
+        </div>
+        <div class="field">
+          <label>Giorno</label>
+          <div class="select-wrap">
+            <select id="giorni" onchange="config.giorni_avanti = parseInt(this.value)">
+              ${GIORNI.map(g => `
+                <option value="${g.value}" ${config.giorni_avanti === g.value ? 'selected' : ''}>${g.label}</option>
+              `).join('')}
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOGGLE ATTIVO -->
+    <div class="section">
+      <div class="section-label">Automazione</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-text">Prenotazione automatica</div>
+          <div class="toggle-sub">Il bot prenota alle 7:00 del mattino</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="attivo" ${config.attivo ? 'checked' : ''} onchange="config.attivo = this.checked">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- SALVA -->
+    <div class="section">
+      <button class="save-btn" id="saveBtn" onclick="salva()">Salva impostazioni</button>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- RIEPILOGO -->
+    <div class="section">
+      <div class="section-label">Riepilogo attuale</div>
+      <div class="riepilogo">
+        <div class="row">
+          <span class="label">Corso</span>
+          <span class="value">${config.attivita}</span>
+        </div>
+        <div class="row">
+          <span class="label">Orario</span>
+          <span class="value">${config.orario || 'Primo disponibile'}</span>
+        </div>
+        <div class="row">
+          <span class="label">Giorno</span>
+          <span class="value">${GIORNI.find(g => g.value === config.giorni_avanti)?.label || config.giorni_avanti}</span>
+        </div>
+        <div class="row">
+          <span class="label">Stato</span>
+          <span class="value ${config.attivo ? 'active' : 'inactive'}">${config.attivo ? '● Attivo' : '○ In pausa'}</span>
+        </div>
+        ${config.ultimo_aggiornamento ? `
+          <div class="aggiornamento">Ultimo salvataggio: ${config.ultimo_aggiornamento}</div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// AZIONI
+// ============================================================
+function selezionaCorso(id) {
+  config.attivita = id;
+  render();
+}
+
+async function salva() {
+  const btn = document.getElementById('saveBtn');
+  const fb = document.getElementById('feedback');
+  btn.disabled = true;
+  btn.textContent = 'Salvataggio...';
+  fb.textContent = '';
+  fb.className = 'feedback';
+
+  if (APPS_SCRIPT_URL.includes('INCOLLA_QUI')) {
+    fb.textContent = '✗ URL Apps Script non configurato (vedi ISTRUZIONI.md)';
+    fb.className = 'feedback err';
+    btn.disabled = false;
+    btn.textContent = 'Salva impostazioni';
+    return;
+  }
+
+  try {
+    // Google Apps Script richiede mode: 'no-cors' per POST da pagine esterne
+    // Quindi usiamo un trick: mandiamo come form redirect che ritorna JSON
+    const res = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify(config),
+      headers: { 'Content-Type': 'text/plain' },
+    });
+
+    // Apps Script potrebbe fare un redirect 302 → seguiamo
+    let data;
+    try {
+      data = await res.json();
+    } catch {
+      // Se non riesce a parsare, consideriamo OK (redirect di Apps Script)
+      data = { ok: true };
+    }
+
+    if (data.ok !== false) {
+      config.ultimo_aggiornamento = new Date().toLocaleString('it-IT');
+      fb.textContent = '✓ Salvato! Il bot userà queste impostazioni.';
+      fb.className = 'feedback ok';
+    } else {
+      fb.textContent = '✗ Errore: ' + (data.error || 'sconosciuto');
+      fb.className = 'feedback err';
+    }
+  } catch (e) {
+    fb.textContent = '✗ Impossibile contattare Google. Riprova.';
+    fb.className = 'feedback err';
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Salva impostazioni';
+  render();
+}
+
+// ============================================================
+// AVVIO
+// ============================================================
+init();
+</script>
+</body>
+</html>
